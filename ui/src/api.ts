@@ -419,7 +419,7 @@ export interface Chapter {
   name: string | null;
 }
 
-export const CHAPTER_ROLES = ["opening", "early-warmup", "building", "late-warmup", "peak", "closing", "custom"] as const;
+export const CHAPTER_ROLES = ["opening", "early-warmup", "building", "late-warmup", "peak", "closing", "custom", "shape"] as const;
 
 export interface SetTrack {
   track: TrackRow;

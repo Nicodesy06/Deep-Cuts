@@ -307,7 +307,13 @@ pub fn whole_library_with(conn: &Connection, opts: ExportOptions) -> Result<Expo
         } else {
             Vec::new()
         };
+        let mut number = 0;
         for (i, ch) in chapters.iter().enumerate() {
+            // "Back to the energy shape" only ends the chapter before it.
+            if ch.role == crate::sets::SHAPE_ROLE {
+                continue;
+            }
+            number += 1;
             let start = (ch.position.max(0) as usize).min(tracks.len());
             let end = chapters
                 .get(i + 1)
@@ -320,7 +326,7 @@ pub fn whole_library_with(conn: &Connection, opts: ExportOptions) -> Result<Expo
                 folders: f,
                 name: format!(
                     "{:02} {}{}",
-                    i + 1,
+                    number,
                     ch.role,
                     ch.name
                         .as_deref()

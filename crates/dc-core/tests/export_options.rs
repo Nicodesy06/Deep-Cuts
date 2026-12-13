@@ -81,7 +81,7 @@ fn mapping_chapters_and_virtualdj_filters() {
         chapters: true,
         my_tag_playlists: true,
     };
-    let lib = djlib::whole_library_with(&conn, opts).unwrap();
+    let lib = djlib::whole_library_with(&conn, opts.clone()).unwrap();
     let ta = lib.tracks.iter().find(|t| t.row.id == a).unwrap();
     assert_eq!(
         ta.row.comment.as_deref(),
@@ -107,6 +107,24 @@ fn mapping_chapters_and_virtualdj_filters() {
             .any(|p| p.name == "Friday" && p.tracks.len() == 4)
     );
     assert_eq!(lib.smart.len(), 2);
+
+    // "Back to energy shape" ends the peak chapter after one track and is not
+    // exported as a chapter of its own.
+    sets::set_chapter(&conn, &set, 3, sets::SHAPE_ROLE, None).unwrap();
+    let lib = djlib::whole_library_with(&conn, opts.clone()).unwrap();
+    let names: Vec<(String, usize)> = lib
+        .playlists
+        .iter()
+        .filter(|p| p.folders == vec!["Friday – chapters".to_string()])
+        .map(|p| (p.name.clone(), p.tracks.len()))
+        .collect();
+    assert_eq!(
+        names,
+        vec![
+            ("01 opening".to_string(), 2),
+            ("02 peak – Main room".to_string(), 1)
+        ]
+    );
 
     // The mapped comment reaches the Rekordbox XML.
     let xml_path = tmp.path().join("rb.xml");

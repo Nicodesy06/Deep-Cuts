@@ -18,7 +18,12 @@ pub const ROLES: &[&str] = &[
     "peak",
     "closing",
     "custom",
+    SHAPE_ROLE,
 ];
+
+/// Marker that ends the chapter before it: from its track on, the set
+/// follows its energy shape (the mode) again.
+pub const SHAPE_ROLE: &str = "shape";
 
 /// Target energy (library percentile, 0..1) for each chapter role.
 pub fn role_target(role: &str) -> Option<f32> {
@@ -193,20 +198,28 @@ impl Context {
     }
 }
 
-/// Energy target per position (chapters win over the mode).
+/// Energy target per position. The mode (energy shape) applies to the whole
+/// set; a chapter overrides it from its track up to the next chapter. Before
+/// the first chapter and after a "back to the energy shape" marker the mode
+/// applies again, so a chapter (e.g. a custom one) can cover just a part of
+/// the set.
 pub fn targets(n: usize, chapters: &[Chapter], mode: &str) -> Vec<Option<f32>> {
+    let base = mode_targets(n, mode);
+    (0..n)
+        .map(
+            |i| match chapters.iter().rfind(|c| c.position as usize <= i) {
+                None => base[i],
+                Some(c) if c.role == SHAPE_ROLE => base[i],
+                Some(c) => role_target(&c.role),
+            },
+        )
+        .collect()
+}
+
+/// The energy shape alone, over the whole set.
+fn mode_targets(n: usize, mode: &str) -> Vec<Option<f32>> {
     if n == 0 {
         return vec![];
-    }
-    if !chapters.is_empty() {
-        return (0..n)
-            .map(|i| {
-                chapters
-                    .iter()
-                    .rfind(|c| c.position as usize <= i)
-                    .and_then(|c| role_target(&c.role))
-            })
-            .collect();
     }
     let f = |i: usize| i as f32 / (n.max(2) - 1) as f32;
     match mode {
@@ -429,6 +442,7 @@ pub fn report(conn: &Connection, playlist: &str, mode: &str) -> Result<SetReport
         let chapter = chs
             .iter()
             .rfind(|c| c.position as usize <= i)
+            .filter(|c| c.role != SHAPE_ROLE)
             .map(|c| c.role.clone());
         tracks.push(SetTrack {
             energy: ctx.energy_pct.get(&t.id).copied(),
@@ -662,6 +676,27 @@ mod tests {
             targets(4, &ch, "smooth"),
             vec![Some(0.15), Some(0.15), Some(0.88), Some(0.88)]
         );
+        // A custom chapter covers only its part: the energy shape applies
+        // before it and again after the "back to the energy shape" marker.
+        let build = targets(8, &[], "build");
+        let ch = vec![
+            Chapter {
+                id: "c".into(),
+                position: 2,
+                role: "custom".into(),
+                name: None,
+            },
+            Chapter {
+                id: "s".into(),
+                position: 5,
+                role: SHAPE_ROLE.into(),
+                name: None,
+            },
+        ];
+        let t = targets(8, &ch, "build");
+        assert_eq!(&t[..2], &build[..2]);
+        assert_eq!(&t[2..5], &[None, None, None]);
+        assert_eq!(&t[5..], &build[5..]);
         let b = targets(3, &[], "build");
         assert!(b[0].unwrap() < b[2].unwrap());
         assert_eq!(targets(2, &[], "smooth"), vec![None, None]);

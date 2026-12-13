@@ -1104,7 +1104,7 @@ const en = {
   "sets.weak": "{n} weak transitions",
   "sets.unanalyzed": "{n} not analysed",
   "sets.mode": "Energy shape",
-  "sets.modeHint": "Used when the set has no chapters; chapters define their own energy targets.",
+  "sets.modeHint": "The energy curve of the whole set. A chapter replaces it from its track to the next chapter; \"Back to energy shape\" ends a chapter so the set follows this curve again.",
   "sets.mode.smooth": "Smoothest transitions",
   "sets.mode.build": "Steady build",
   "sets.mode.arc": "Build, peak, release",
@@ -1136,6 +1136,7 @@ const en = {
   "sets.role.peak": "Peak time",
   "sets.role.closing": "Closing",
   "sets.role.custom": "Custom",
+  "sets.role.shape": "Back to energy shape",
 };
 
 export type MsgKey = keyof typeof en;
@@ -2244,7 +2245,7 @@ const it: Record<MsgKey, string> = {
   "sets.weak": "{n} transizioni deboli",
   "sets.unanalyzed": "{n} non analizzate",
   "sets.mode": "Andamento energia",
-  "sets.modeHint": "Usato quando il set non ha capitoli; i capitoli definiscono i propri obiettivi di energia.",
+  "sets.modeHint": "La curva di energia di tutto il set. Un capitolo la sostituisce dalla sua traccia fino al capitolo successivo; \"Torna all'andamento energia\" chiude un capitolo e il set riprende questa curva.",
   "sets.mode.smooth": "Transizioni più morbide",
   "sets.mode.build": "Crescita costante",
   "sets.mode.arc": "Crescita, picco, rilascio",
@@ -2276,6 +2277,7 @@ const it: Record<MsgKey, string> = {
   "sets.role.peak": "Peak time",
   "sets.role.closing": "Chiusura",
   "sets.role.custom": "Personalizzato",
+  "sets.role.shape": "Torna all'andamento energia",
 };
 
 const dicts: Record<Lang, Record<MsgKey, string>> = { en, it };

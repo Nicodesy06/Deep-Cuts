@@ -71,12 +71,16 @@ pub fn build(
                 .map(|c| (c.position.max(0) as usize).min(rows.len()))
                 .unwrap_or(rows.len())
                 .max(a);
-            let mut h = ch.role.clone();
-            if let Some(n) = ch.name.as_deref().filter(|n| !n.trim().is_empty()) {
-                h += &format!(" – {n}");
-            }
+            // "Back to the energy shape" only ends the chapter before it.
+            let heading = (ch.role != crate::sets::SHAPE_ROLE).then(|| {
+                let mut h = ch.role.clone();
+                if let Some(n) = ch.name.as_deref().filter(|n| !n.trim().is_empty()) {
+                    h += &format!(" – {n}");
+                }
+                h
+            });
             sections.push(Section {
-                heading: Some(h),
+                heading,
                 rows: rows[a..b].to_vec(),
             });
         }
